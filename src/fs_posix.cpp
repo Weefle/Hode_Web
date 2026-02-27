@@ -96,3 +96,19 @@ void FileSystem::listFiles(const char *dir) {
 		closedir(d);
 	}
 }
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
+void FileSystem::sync() {
+#ifdef __EMSCRIPTEN__
+	EM_ASM(
+		FS.syncfs(false, function (err) {
+			if (err) {
+				console.log('FS.syncfs error: ' + err);
+			}
+		});
+	);
+#endif
+}

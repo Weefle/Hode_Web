@@ -20,6 +20,7 @@ struct FileSystem {
 
 	void addFilePath(const char *path);
 	void listFiles(const char *dir);
+	void sync();
 };
 
 #endif // FS_H__

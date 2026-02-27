@@ -172,6 +172,7 @@ bool Resource::sectorAlignedGameData() {
 		ret = fioUpdateCRC(0, buf, sizeof(buf)) == 0;
 	}
 	_fs->closeFile(fp);
+		_fs->sync();
 	return ret;
 }
 
@@ -2063,6 +2064,7 @@ bool Resource::writeSetupCfg(const SetupConfig *config) {
 	if (fp) {
 		persistSetupCfg<kModeSave>(fp, config);
 		_fs->closeFile(fp);
+		_fs->sync();
 		return true;
 	}
 	warning("Failed to save '%s'", _setupCfg);
@@ -2074,6 +2076,7 @@ bool Resource::readSetupCfg(SetupConfig *config) {
 	if (fp) {
 		persistSetupCfg<kModeLoad>(fp, config);
 		_fs->closeFile(fp);
+		_fs->sync();
 		return true;
 	}
 	return false;

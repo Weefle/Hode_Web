@@ -62,7 +62,11 @@ static void setupAudio(Game *g) {
 
 static const char *_defaultDataPath = ".";
 
+#ifdef __EMSCRIPTEN__
+static const char *_defaultSavePath = "/saves";
+#else
 static const char *_defaultSavePath = ".";
+#endif
 
 static const char *_levelNames[] = {
 	"rock",
@@ -122,6 +126,20 @@ static int handleConfigIni(void *userdata, const char *section, const char *name
 }
 
 int main(int argc, char *argv[]) {
+#ifdef __EMSCRIPTEN__
+	EM_ASM(
+		FS.mkdir("/saves");
+		FS.mount(IDBFS, {}, "/saves");
+		Asyncify.handleSleep(function (wakeUp) {
+			FS.syncfs(true, function (err) {
+				if (err) {
+					console.log("FS.syncfs error: " + err);
+				}
+				wakeUp();
+			});
+		});
+	);
+#endif
 	char *dataPath = 0;
 	char *savePath = 0;
 	int level = 0;
@@ -258,3 +276,7 @@ int main(int argc, char *argv[]) {
 	free(savePath);
 	return 0;
 }
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
